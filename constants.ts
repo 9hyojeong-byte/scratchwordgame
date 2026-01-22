@@ -10,91 +10,81 @@ export const VOCABULARY: LevelConfig[] = [
   {
     gridSize: 8,
     words: [
-      { en: 'APPLE', ko: '사과' }, { en: 'DOG', ko: '개' }, { en: 'SUN', ko: '태양' },
-      { en: 'FISH', ko: '물고기' }, { en: 'BIRD', ko: '새' }, { en: 'TREE', ko: '나무' },
-      { en: 'CAT', ko: '고양이' }, { en: 'BOOK', ko: '책' }, { en: 'STAR', ko: '별' },
-      { en: 'FIRE', ko: '불' }
+      { en: 'ADVICE', ko: '조언', pos: 'noun' }, { en: 'BELIEVE', ko: '믿다', pos: 'verb' },
+      { en: 'CHANCE', ko: '기회', pos: 'noun' }, { en: 'DECIDE', ko: '결정하다', pos: 'verb' },
+      { en: 'EFFORT', ko: '노력', pos: 'noun' }
     ]
   },
   {
     gridSize: 8,
     words: [
-      { en: 'WATER', ko: '물' }, { en: 'MOON', ko: '달' }, { en: 'CAR', ko: '자동차' },
-      { en: 'MILK', ko: '우유' }, { en: 'HOME', ko: '집' }, { en: 'RAIN', ko: '비' },
-      { en: 'BALL', ko: '공' }, { en: 'CAKE', ko: '케이크' }, { en: 'DOOR', ko: '문' },
-      { en: 'HAND', ko: '손' }
+      { en: 'LESSON', ko: '교훈', pos: 'noun' }, { en: 'MEMORY', ko: '기억', pos: 'noun' },
+      { en: 'NOTICE', ko: '알아차리다', pos: 'verb' }, { en: 'OBJECT', ko: '물건', pos: 'noun' },
+      { en: 'PERMIT', ko: '허가하다', pos: 'verb' }
     ]
   },
   {
     gridSize: 9,
     words: [
-      { en: 'ORANGE', ko: '오렌지' }, { en: 'TIGER', ko: '호랑이' }, { en: 'BREAD', ko: '빵' },
-      { en: 'CHAIR', ko: '의자' }, { en: 'CLOUD', ko: '구름' }, { en: 'GREEN', ko: '초록' },
-      { en: 'SMILE', ko: '미소' }, { en: 'PHONE', ko: '전화' }, { en: 'DRINK', ko: '음료' },
-      { en: 'HEART', ko: '심장' }
+      { en: 'ABILITY', ko: '능력', pos: 'noun' }, { en: 'BRAVELY', ko: '용감하게', pos: 'adv' },
+      { en: 'CLIMATE', ko: '기후', pos: 'noun' }, { en: 'DISPLAY', ko: '전시하다', pos: 'verb' },
+      { en: 'EXPLAIN', ko: '설명하다', pos: 'verb' }
     ]
   },
   {
     gridSize: 9,
     words: [
-      { en: 'WINDOW', ko: '창문' }, { en: 'SCHOOL', ko: '학교' }, { en: 'COFFEE', ko: '커피' },
-      { en: 'FLOWER', ko: '꽃' }, { en: 'GARDEN', ko: '정원' }, { en: 'WINTER', ko: '겨울' },
-      { en: 'SUMMER', ko: '여름' }, { en: 'CAMERA', ko: '카메라' }, { en: 'GUITAR', ko: '기타' },
-      { en: 'FRIEND', ko: '친구' }
+      { en: 'KITCHEN', ko: '부엌', pos: 'noun' }, { en: 'LIBRARY', ko: '도서관', pos: 'noun' },
+      { en: 'MESSAGE', ko: '메시지', pos: 'noun' }, { en: 'NATURAL', ko: '자연의', pos: 'adj' },
+      { en: 'OPINION', ko: '의견', pos: 'noun' }
     ]
   },
   {
     gridSize: 10,
     words: [
-      { en: 'BANANA', ko: '바나나' }, { en: 'DOCTOR', ko: '의사' }, { en: 'KITCHEN', ko: '부엌' },
-      { en: 'BRIDGE', ko: '다리' }, { en: 'ANIMAL', ko: '동물' }, { en: 'PLANET', ko: '행성' },
-      { en: 'ROCKET', ko: '로켓' }, { en: 'SILVER', ko: '은' }, { en: 'POCKET', ko: '주머니' },
-      { en: 'YELLOW', ko: '노랑' }
+      { en: 'ANCIENT', ko: '고대의', pos: 'adj' }, { en: 'BALANCE', ko: '균형', pos: 'noun' },
+      { en: 'COLLECT', ko: '수집하다', pos: 'verb' }, { en: 'DESERVE', ko: '할 가치가 있다', pos: 'verb' },
+      { en: 'EVIDENCE', ko: '증거', pos: 'noun' }
     ]
   },
   {
     gridSize: 10,
     words: [
-      { en: 'PIZZA', ko: '피자' }, { en: 'TRAIN', ko: '기차' }, { en: 'DESK', ko: '책상' },
-      { en: 'PLAYER', ko: '선수' }, { en: 'COUNTRY', ko: '나라' }, { en: 'MOUNTAIN', ko: '산' },
-      { en: 'PICTURE', ko: '사진' }, { en: 'STREET', ko: '거리' }, { en: 'FARMER', ko: '농부' },
-      { en: 'MARKET', ko: '시장' }
+      { en: 'KNOWLEDGE', ko: '지식', pos: 'noun' }, { en: 'LOCATION', ko: '장소', pos: 'noun' },
+      { en: 'MATERIAL', ko: '재료', pos: 'noun' }, { en: 'NEGATIVE', ko: '부정적인', pos: 'adj' },
+      { en: 'OFFICIAL', ko: '공식적인', pos: 'adj' }
     ]
   },
   {
     gridSize: 11,
     words: [
-      { en: 'HOLIDAY', ko: '휴일' }, { en: 'MORNING', ko: '아침' }, { en: 'LIBRARY', ko: '도서관' },
-      { en: 'COMPUTER', ko: '컴퓨터' }, { en: 'VILLAGE', ko: '마을' }, { en: 'HISTORY', ko: '역사' },
-      { en: 'WEATHER', ko: '날씨' }, { en: 'RAINBOW', ko: '무지개' }, { en: 'SCIENCE', ko: '과학' },
-      { en: 'AIRPORT', ko: '공항' }
+      { en: 'ATTITUDE', ko: '태도', pos: 'noun' }, { en: 'BENEFIT', ko: '이익', pos: 'noun' },
+      { en: 'COMPLETE', ko: '완성하다', pos: 'verb' }, { en: 'DISTANCE', ko: '거리', pos: 'noun' },
+      { en: 'EVERYWHERE', ko: '어디나', pos: 'adv' }
     ]
   },
   {
     gridSize: 11,
     words: [
-      { en: 'UNIVERSE', ko: '우주' }, { en: 'BIRTHDAY', ko: '생일' }, { en: 'LANGUAGE', ko: '언어' },
-      { en: 'QUESTION', ko: '질문' }, { en: 'EXERCISE', ko: '운동' }, { en: 'BUSINESS', ko: '사업' },
-      { en: 'MOUNTAIN', ko: '산' }, { en: 'BEAUTIFUL', ko: '아름다운' }, { en: 'KNOWLEDGE', ko: '지식' },
-      { en: 'CHOCOLATE', ko: '초콜릿' }
+      { en: 'MOVEMENT', ko: '움직임', pos: 'noun' }, { en: 'NEGATIVE', ko: '부정적인', pos: 'adj' },
+      { en: 'OPPOSITE', ko: '반대의', pos: 'adj' }, { en: 'PRACTICE', ko: '연습하다', pos: 'verb' },
+      { en: 'QUALITY', ko: '품질', pos: 'noun' }
     ]
   },
   {
     gridSize: 12,
     words: [
-      { en: 'EDUCATION', ko: '교육' }, { en: 'IMPORTANT', ko: '중요한' }, { en: 'DANGEROUS', ko: '위험한' },
-      { en: 'PASSENGER', ko: '승객' }, { en: 'ADVENTURE', ko: '모험' }, { en: 'CALENDAR', ko: '달력' },
-      { en: 'SUNFLOWER', ko: '해바라기' }, { en: 'SANDWICH', ko: '샌드위치' }, { en: 'HAPPINESS', ko: '행복' },
-      { en: 'WONDERFUL', ko: '멋진' }
+      { en: 'ADVENTURE', ko: '모험', pos: 'noun' }, { en: 'BEAUTIFUL', ko: '아름다운', pos: 'adj' },
+      { en: 'CHALLENGE', ko: '도전', pos: 'noun' }, { en: 'DIFFERENT', ko: '다른', pos: 'adj' },
+      { en: 'EDUCATION', ko: '교육', pos: 'noun' }
     ]
   },
   {
     gridSize: 12,
     words: [
-      { en: 'CHALLENGE', ko: '도전' }, { en: 'EXPERIENCE', ko: '경험' }, { en: 'SYMPHONY', ko: '교향곡' },
-      { en: 'TREASURE', ko: '보물' }, { en: 'DIFFERENT', ko: '다른' }, { en: 'VEGETABLE', ko: '야채' },
-      { en: 'NEIGHBOR', ko: '이웃' }, { en: 'CHARACTER', ko: '등장인물' }, { en: 'IMAGINATION', ko: '상상력' },
-      { en: 'DISCOVERY', ko: '발견' }
+      { en: 'LITERATURE', ko: '문학', pos: 'noun' }, { en: 'MOUNTAIN', ko: '산', pos: 'noun' },
+      { en: 'NEIGHBOR', ko: '이웃', pos: 'noun' }, { en: 'OPPORTUNITY', ko: '기회', pos: 'noun' },
+      { en: 'PARTICULAR', ko: '특별한', pos: 'adj' }
     ]
   }
 ];

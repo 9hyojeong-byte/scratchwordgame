@@ -3,7 +3,11 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { VOCABULARY, COLORS } from './constants';
 import { GameState, GridCell, WordData } from './types';
 import { generateGrid } from './utils/gridGenerator';
-import { Heart, Trophy, RefreshCw, ChevronRight, AlertCircle } from 'lucide-react';
+import { Heart, Trophy, RefreshCw, ChevronRight, AlertCircle, HelpCircle } from 'lucide-react';
+
+const DIRECTIONS = [
+  [0, 1], [1, 0], [1, 1], [1, -1], [0, -1], [-1, 0], [-1, -1], [-1, 1]
+];
 
 const App: React.FC = () => {
   const [gameState, setGameState] = useState<GameState>({
@@ -18,6 +22,7 @@ const App: React.FC = () => {
   });
 
   const [selection, setSelection] = useState<{ start: { x: number, y: number }, end: { x: number, y: number } } | null>(null);
+  const [levelClickCount, setLevelClickCount] = useState(0);
   const gridRef = useRef<HTMLDivElement>(null);
 
   // Initialize Level
@@ -34,18 +39,105 @@ const App: React.FC = () => {
       grid: newGrid,
       targetWords: config.words,
     }));
+    setLevelClickCount(0); // Reset cheat counter on level change
   }, []);
 
   useEffect(() => {
     initLevel(0);
   }, [initLevel]);
 
+  // Handle Level Skip Shortcut (Cheat Code)
+  const handleLevelClick = () => {
+    const nextCount = levelClickCount + 1;
+    if (nextCount >= 10) {
+      if (gameState.level < VOCABULARY.length - 1) {
+        initLevel(gameState.level + 1);
+      } else {
+        setGameState(prev => ({ ...prev, isLevelComplete: true }));
+      }
+      setLevelClickCount(0);
+    } else {
+      setLevelClickCount(nextCount);
+    }
+  };
+
+  const getPosLabel = (pos: string) => {
+    switch (pos) {
+      case 'noun': return '(명)';
+      case 'verb': return '(동)';
+      case 'adj': return '(형)';
+      case 'adv': return '(부)';
+      default: return '';
+    }
+  };
+
+  // Find a word's coordinates in the grid for the hint feature
+  const findWordCoords = (wordEn: string): { x: number, y: number }[] | null => {
+    const word = wordEn.toUpperCase();
+    const size = gameState.grid.length;
+
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (gameState.grid[y][x].char === word[0]) {
+          for (const [dy, dx] of DIRECTIONS) {
+            let match = true;
+            const coords = [];
+            for (let i = 0; i < word.length; i++) {
+              const ny = y + dy * i;
+              const nx = x + dx * i;
+              if (ny < 0 || ny >= size || nx < 0 || nx >= size || gameState.grid[ny][nx].char !== word[i]) {
+                match = false;
+                break;
+              }
+              coords.push({ x: nx, y: ny });
+            }
+            if (match) return coords;
+          }
+        }
+      }
+    }
+    return null;
+  };
+
+  const useHint = (wordEn: string) => {
+    if (gameState.isGameOver || gameState.isLevelComplete || gameState.foundWords.includes(wordEn)) return;
+    
+    if (gameState.lives <= 0) return;
+
+    const coords = findWordCoords(wordEn);
+    if (!coords) return;
+
+    const highlightColor = COLORS[gameState.foundWords.length % COLORS.length];
+
+    setGameState(prev => {
+      const newGrid = prev.grid.map(row => row.map(cell => ({ ...cell })));
+      coords.forEach(c => {
+        newGrid[c.y][c.x].isFound = true;
+        newGrid[c.y][c.x].highlightColor = highlightColor;
+      });
+
+      const newFoundWords = [...prev.foundWords, wordEn];
+      const nextLives = prev.lives - 1;
+      const isLevelComplete = newFoundWords.length === prev.targetWords.length;
+      const isGameOver = nextLives <= 0 && !isLevelComplete;
+
+      return {
+        ...prev,
+        grid: newGrid,
+        foundWords: newFoundWords,
+        lives: nextLives,
+        isGameOver,
+        isLevelComplete
+      };
+    });
+  };
+
   // Handle Touch/Mouse Selection
   const getCellFromEvent = (e: React.MouseEvent | React.TouchEvent): { x: number, y: number } | null => {
     if (!gridRef.current) return null;
     const rect = gridRef.current.getBoundingClientRect();
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    const clientX = 'touches' in e ? (e as React.TouchEvent).touches[0].clientX : (e as React.MouseEvent).clientX;
+    const clientY = 'touches' in e ? (e as React.TouchEvent).touches[0].clientY : (e as React.MouseEvent).clientY;
 
     const cellSize = rect.width / gameState.grid.length;
     const x = Math.floor((clientX - rect.left) / cellSize);
@@ -87,15 +179,17 @@ const App: React.FC = () => {
     if (matchedWord) {
       markWordAsFound(selection, matchedWord.en);
     } else {
-      // Wrong selection
-      setGameState(prev => {
-        const nextLives = prev.lives - 1;
-        return {
-          ...prev,
-          lives: nextLives,
-          isGameOver: nextLives <= 0
-        };
-      });
+      const cells = getCellsInSelection(selection);
+      if (cells.length > 1) {
+        setGameState(prev => {
+          const nextLives = prev.lives - 1;
+          return {
+            ...prev,
+            lives: nextLives,
+            isGameOver: nextLives <= 0
+          };
+        });
+      }
     }
     setSelection(null);
   };
@@ -110,7 +204,6 @@ const App: React.FC = () => {
     const dy = sel.end.y - sel.start.y;
     const steps = Math.max(Math.abs(dx), Math.abs(dy));
     
-    // Only allow horizontal, vertical, or 45-deg diagonal
     const isValidDir = dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy);
     if (!isValidDir) return [];
 
@@ -177,8 +270,11 @@ const App: React.FC = () => {
             <Trophy size={20} className="text-yellow-400" />
             <span className="font-bold text-lg">{gameState.score}</span>
           </div>
-          <div className="text-center">
-            <h1 className="text-sm uppercase tracking-widest font-black">Level</h1>
+          <div 
+            className="text-center cursor-pointer active:scale-95 transition-transform"
+            onClick={handleLevelClick}
+          >
+            <h1 className="text-sm uppercase tracking-widest font-black opacity-80">Level</h1>
             <p className="text-2xl font-black">{gameState.level + 1}</p>
           </div>
           <div className="flex items-center gap-1">
@@ -238,20 +334,28 @@ const App: React.FC = () => {
 
       {/* Target Word Meanings List */}
       <div className="h-1/3 bg-white border-t p-4 overflow-y-auto shrink-0">
-        <h3 className="text-xs font-bold text-slate-400 uppercase mb-3 text-center">단어를 찾아보세요 ({gameState.foundWords.length}/10)</h3>
+        <div className="flex justify-center items-center gap-2 mb-3">
+          <h3 className="text-xs font-bold text-slate-400 uppercase text-center">단어를 찾아보세요 ({gameState.foundWords.length}/{gameState.targetWords.length})</h3>
+          <div className="flex items-center text-[10px] text-red-400 font-bold bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
+            <HelpCircle size={10} className="mr-1" /> 클릭 시 힌트 (하트 -1)
+          </div>
+        </div>
         <div className="flex flex-wrap gap-2 justify-center">
           {gameState.targetWords.map((word, idx) => {
             const isFound = gameState.foundWords.includes(word.en);
             return (
-              <span 
+              <button 
                 key={idx}
+                disabled={isFound || gameState.isGameOver || gameState.isLevelComplete}
+                onClick={() => useHint(word.en)}
                 className={`
                   px-3 py-1.5 rounded-full text-sm font-semibold border transition-all duration-300
-                  ${isFound ? 'bg-slate-100 text-slate-400 line-through border-transparent' : 'bg-white text-slate-700 border-indigo-200 shadow-sm'}
+                  ${isFound ? 'bg-slate-100 text-slate-400 line-through border-transparent' : 'bg-white text-slate-700 border-indigo-200 shadow-sm active:scale-95 active:bg-indigo-50'}
                 `}
               >
+                <span className="text-indigo-400 font-bold mr-1">{getPosLabel(word.pos)}</span>
                 {word.ko}
-              </span>
+              </button>
             );
           })}
         </div>

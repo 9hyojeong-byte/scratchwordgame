@@ -2,6 +2,7 @@
 export interface WordData {
   en: string;
   ko: string;
+  pos: 'noun' | 'verb' | 'adj' | 'adv';
 }
 
 export interface GridCell {
