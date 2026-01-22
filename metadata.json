@@ -1,0 +1,5 @@
+{
+  "name": "Eng-Kor Word Search Adventure",
+  "description": "A mobile-first English-Korean word search game with 10 challenging levels, life system, and automatic grid generation.",
+  "requestFramePermissions": []
+}
