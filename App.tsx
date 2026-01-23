@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { VOCABULARY, COLORS } from './constants';
 import { GameState, GridCell, WordData } from './types';
 import { generateGrid } from './utils/gridGenerator';
-import { Heart, Trophy, RefreshCw, ChevronRight, AlertCircle, HelpCircle } from 'lucide-react';
+import { Heart, Trophy, RefreshCw, ChevronRight, AlertCircle, HelpCircle, MessageSquare, ExternalLink } from 'lucide-react';
 
 const DIRECTIONS = [
   [0, 1], [1, 0], [1, 1], [1, -1], [0, -1], [-1, 0], [-1, -1], [-1, 1]
@@ -23,6 +23,7 @@ const App: React.FC = () => {
 
   const [selection, setSelection] = useState<{ start: { x: number, y: number }, end: { x: number, y: number } } | null>(null);
   const [levelClickCount, setLevelClickCount] = useState(0);
+  const [errorCorrectionMsg, setErrorCorrectionMsg] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
   // Initialize Level
@@ -39,7 +40,8 @@ const App: React.FC = () => {
       grid: newGrid,
       targetWords: config.words,
     }));
-    setLevelClickCount(0); // Reset cheat counter on level change
+    setLevelClickCount(0);
+    setErrorCorrectionMsg(null);
   }, []);
 
   useEffect(() => {
@@ -101,11 +103,30 @@ const App: React.FC = () => {
 
   const useHint = (wordEn: string) => {
     if (gameState.isGameOver || gameState.isLevelComplete || gameState.foundWords.includes(wordEn)) return;
-    
-    if (gameState.lives <= 0) return;
 
     const coords = findWordCoords(wordEn);
-    if (!coords) return;
+    
+    // Developer mistake handler: word not in grid
+    if (!coords) {
+      setErrorCorrectionMsg("저의 실수입니다! 맞은것으로 처리할게요~");
+      
+      setGameState(prev => {
+        const newFoundWords = [...prev.foundWords, wordEn];
+        const isLevelComplete = newFoundWords.length === prev.targetWords.length;
+        return {
+          ...prev,
+          foundWords: newFoundWords,
+          score: prev.score + (wordEn.length * 10), // Give points anyway
+          isLevelComplete
+        };
+      });
+
+      // Clear message after 3 seconds
+      setTimeout(() => setErrorCorrectionMsg(null), 3000);
+      return;
+    }
+
+    if (gameState.lives <= 0) return;
 
     const highlightColor = COLORS[gameState.foundWords.length % COLORS.length];
 
@@ -297,7 +318,7 @@ const App: React.FC = () => {
       </div>
 
       {/* Grid Area */}
-      <div className="flex-1 flex flex-col items-center justify-center p-4 bg-slate-50 overflow-hidden">
+      <div className="flex-1 flex flex-col items-center justify-center p-4 bg-slate-50 overflow-hidden relative">
         <div 
           ref={gridRef}
           className="grid bg-white rounded-xl shadow-lg border-4 border-indigo-100 p-1 w-full max-w-[400px] touch-none select-none relative"
@@ -330,34 +351,56 @@ const App: React.FC = () => {
             ))
           ))}
         </div>
+
+        {/* Error Correction Toast */}
+        {errorCorrectionMsg && (
+          <div className="absolute top-8 left-1/2 -translate-x-1/2 bg-indigo-600 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-2 animate-in slide-in-from-top-4 fade-in duration-300 z-50 whitespace-nowrap">
+            <MessageSquare size={18} className="text-yellow-300" />
+            <span className="font-bold text-sm">{errorCorrectionMsg}</span>
+          </div>
+        )}
       </div>
 
       {/* Target Word Meanings List */}
-      <div className="h-1/3 bg-white border-t p-4 overflow-y-auto shrink-0">
-        <div className="flex justify-center items-center gap-2 mb-3">
-          <h3 className="text-xs font-bold text-slate-400 uppercase text-center">단어를 찾아보세요 ({gameState.foundWords.length}/{gameState.targetWords.length})</h3>
-          <div className="flex items-center text-[10px] text-red-400 font-bold bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
-            <HelpCircle size={10} className="mr-1" /> 클릭 시 힌트 (하트 -1)
+      <div className="h-1/3 bg-white border-t p-4 overflow-y-auto shrink-0 flex flex-col">
+        <div className="flex-1">
+          <div className="flex justify-center items-center gap-2 mb-3">
+            <h3 className="text-xs font-bold text-slate-400 uppercase text-center">단어를 찾아보세요 ({gameState.foundWords.length}/{gameState.targetWords.length})</h3>
+            <div className="flex items-center text-[10px] text-red-400 font-bold bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
+              <HelpCircle size={10} className="mr-1" /> 클릭 시 힌트 (하트 -1)
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 justify-center pb-4">
+            {gameState.targetWords.map((word, idx) => {
+              const isFound = gameState.foundWords.includes(word.en);
+              return (
+                <button 
+                  key={idx}
+                  disabled={isFound || gameState.isGameOver || gameState.isLevelComplete}
+                  onClick={() => useHint(word.en)}
+                  className={`
+                    px-3 py-1.5 rounded-full text-sm font-semibold border transition-all duration-300
+                    ${isFound ? 'bg-slate-100 text-slate-400 line-through border-transparent' : 'bg-white text-slate-700 border-indigo-200 shadow-sm active:scale-95 active:bg-indigo-50'}
+                  `}
+                >
+                  <span className="text-indigo-400 font-bold mr-1">{getPosLabel(word.pos)}</span>
+                  {word.ko}
+                </button>
+              );
+            })}
           </div>
         </div>
-        <div className="flex flex-wrap gap-2 justify-center">
-          {gameState.targetWords.map((word, idx) => {
-            const isFound = gameState.foundWords.includes(word.en);
-            return (
-              <button 
-                key={idx}
-                disabled={isFound || gameState.isGameOver || gameState.isLevelComplete}
-                onClick={() => useHint(word.en)}
-                className={`
-                  px-3 py-1.5 rounded-full text-sm font-semibold border transition-all duration-300
-                  ${isFound ? 'bg-slate-100 text-slate-400 line-through border-transparent' : 'bg-white text-slate-700 border-indigo-200 shadow-sm active:scale-95 active:bg-indigo-50'}
-                `}
-              >
-                <span className="text-indigo-400 font-bold mr-1">{getPosLabel(word.pos)}</span>
-                {word.ko}
-              </button>
-            );
-          })}
+        
+        {/* Footer Link */}
+        <div className="pt-2 pb-4 flex justify-center border-t border-slate-50 mt-auto">
+          <a 
+            href="https://koo-vibecoding-gal.vercel.app/" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 text-[10px] font-bold text-indigo-400 hover:text-indigo-600 transition-colors uppercase tracking-widest bg-indigo-50 px-4 py-2 rounded-full border border-indigo-100 active:scale-95"
+          >
+            다른 앱 더 보기 <ExternalLink size={10} />
+          </a>
         </div>
       </div>
 
